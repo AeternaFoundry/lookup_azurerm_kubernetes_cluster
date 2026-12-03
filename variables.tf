@@ -37,11 +37,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.kubernetes_cluster_lookup : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.kubernetes_cluster_lookup : (
         alltrue([for item in v.agent_pool_profile : (item.zones == null || (alltrue([for x in item.zones : length(x) > 0])))])
       )
     ])
     error_message = "must not be empty"
   }
-  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
